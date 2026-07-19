@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>로또 번호 추천기</title>
+
+  <style>
+    /* 전체 화면 설정 */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      font-family: Arial, sans-serif;
+      background: yellow;
+    }
+
+    /* 로또 추천기 카드 */
+    .container {
+      width: 90%;
+      max-width: 600px;
+      padding: 40px 30px;
+
+      text-align: center;
+
+      background-color: white;
+      border-radius: 20px;
+
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #333;
+    }
+
+    .description {
+      margin-bottom: 30px;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    /* 로또 공들이 나오는 영역 */
+    .lotto-numbers {
+      min-height: 80px;
+      margin-bottom: 30px;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+
+      gap: 12px;
+    }
+
+    /* 로또 공 기본 디자인 */
+    .lotto-ball {
+      width: 60px;
+      height: 60px;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      color: white;
+      font-size: 22px;
+      font-weight: bold;
+
+      border-radius: 50%;
+
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+
+      animation: appear 0.4s ease;
+    }
+
+    /* 번호 구간별 공 색상 */
+    .yellow {
+      background-color: #f5b800;
+    }
+
+    .blue {
+      background-color: #3b82f6;
+    }
+
+    .red {
+      background-color: #ef4444;
+    }
+
+    .gray {
+      background-color: #6b7280;
+    }
+
+    .green {
+      background-color: #22c55e;
+    }
+
+    /* 추천 버튼 */
+    button {
+      padding: 15px 30px;
+
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+
+      background-color: #764ba2;
+      border: none;
+      border-radius: 10px;
+
+      cursor: pointer;
+
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background-color: #5b3782;
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .notice {
+      margin-top: 25px;
+      color: #999;
+      font-size: 13px;
+    }
+
+    /* 공이 나타나는 애니메이션 */
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: scale(0.5);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* 휴대전화 화면 대응 */
+    @media (max-width: 500px) {
+      .container {
+        padding: 30px 20px;
+      }
+
+      .lotto-ball {
+        width: 48px;
+        height: 48px;
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>🎱 로또 번호 추천기</h1>
+
+    <p class="description">
+      버튼을 누르면 1부터 45까지의 숫자 중<br />
+      중복되지 않는 6개의 번호를 추천해드립니다.
+    </p>
+
+    <!-- 추천 번호가 표시될 영역 -->
+    <section id="lottoNumbers" class="lotto-numbers">
+      <p>추천 버튼을 눌러주세요.</p>
+    </section>
+
+    <!-- 버튼을 누르면 generateLottoNumbers 함수 실행 -->
+    <button type="button" onclick="generateLottoNumbers()">
+      번호 추천받기
+    </button>
+
+    <p class="notice">
+      본 추천 번호는 무작위로 생성되며 당첨을 보장하지 않습니다.
+    </p>
+  </main>
+
+  <script>
+    /**
+     * 로또 번호 6개를 무작위로 생성하는 함수
+     */
+    function generateLottoNumbers() {
+      const numbers = [];
+
+      // 숫자가 6개가 될 때까지 반복
+      while (numbers.length < 6) {
+        // 1부터 45까지의 무작위 정수 생성
+        const randomNumber = Math.floor(Math.random() * 45) + 1;
+
+        // 이미 뽑힌 숫자가 아닌 경우에만 배열에 추가
+        if (!numbers.includes(randomNumber)) {
+          numbers.push(randomNumber);
+        }
+      }
+
+      // 숫자를 오름차순으로 정렬
+      numbers.sort(function (a, b) {
+        return a - b;
+      });
+
+      displayLottoNumbers(numbers);
+    }
+
+    /**
+     * 생성한 번호를 화면에 표시하는 함수
+     */
+    function displayLottoNumbers(numbers) {
+      const lottoNumbersElement = document.getElementById("lottoNumbers");
+
+      // 기존 내용을 비움
+      lottoNumbersElement.innerHTML = "";
+
+      numbers.forEach(function (number, index) {
+        const ball = document.createElement("div");
+
+        ball.classList.add("lotto-ball");
+        ball.classList.add(getBallColor(number));
+
+        ball.textContent = number;
+
+        // 공이 순서대로 나타나도록 시간 차이 설정
+        ball.style.animationDelay = `${index * 0.08}s`;
+
+        lottoNumbersElement.appendChild(ball);
+      });
+    }
+
+    /**
+     * 로또 번호 구간에 따라 공 색상을 결정하는 함수
+     */
+    function getBallColor(number) {
+      if (number <= 10) {
+        return "yellow";
+      }
+
+      if (number <= 20) {
+        return "blue";
+      }
+
+      if (number <= 30) {
+        return "red";
+      }
+
+      if (number <= 40) {
+        return "gray";
+      }
+
+      return "green";
+    }
+  </script>
+</body>
+</html>
